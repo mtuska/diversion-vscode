@@ -40,6 +40,7 @@ export class DiversionScmProvider implements vscode.Disposable {
   private readonly stagedPaths = new Set<string>();
   private readonly storageKey: string;
   private history: DiversionHistoryProvider | undefined;
+  private _historyAvailable = false;
 
   /**
    * Absolute filesystem paths of workspace folders the user has open that
@@ -98,11 +99,17 @@ export class DiversionScmProvider implements vscode.Disposable {
     // graph view simply won't populate, but the rest of the provider still
     // works. See historyProvider.ts for opt-in details.
     try {
-      this.history = new DiversionHistoryProvider(this.repo, this.logger);
+      const history = new DiversionHistoryProvider(this.repo, this.logger);
       // The `historyProvider` property is added by the proposed API; cast
       // through `any` so this still compiles when the proposal isn't loaded.
-      (this.sc as { historyProvider?: DiversionHistoryProvider }).historyProvider = this.history;
+      (this.sc as { historyProvider?: DiversionHistoryProvider }).historyProvider = history;
+      this.history = history;
+      this._historyAvailable = true;
     } catch (err) {
+      // Stable VS Code refuses proposed APIs to Marketplace extensions unless
+      // the user opts in. Through 1.137 the declaration was stripped but this
+      // assignment still went through, so the graph worked by accident; 1.138
+      // enforces it here. extension.ts turns this into a one-time hint.
       this.logger.warn(`[scm] history provider unavailable: ${(err as Error).message}`);
     }
 
@@ -120,6 +127,8 @@ export class DiversionScmProvider implements vscode.Disposable {
   }
 
   get sourceControl(): vscode.SourceControl { return this.sc; }
+  /** False when VS Code refused the proposed history API — no Source Control Graph. */
+  get historyAvailable(): boolean { return this._historyAvailable; }
   get root(): string { return this.repo.root; }
 
   /**

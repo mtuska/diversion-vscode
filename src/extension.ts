@@ -127,6 +127,44 @@ async function reportDvMissing(attemptedPath: string): Promise<void> {
   });
 }
 
+/** Once per session, at most — the hint is not worth repeating per re-scan. */
+let graphHintChecked = false;
+const GRAPH_HINT_DISMISSED = 'diversion.graphHintDismissed';
+
+/**
+ * The Source Control Graph, the big commit button, the sparkle button, and
+ * the graph's right-click actions all ride on VS Code *proposed* APIs. Stable
+ * VS Code refuses those to Marketplace extensions unless the user opts in, and
+ * the only trace was a warning in our output channel — the graph simply
+ * vanished. Say so once, and hand them the fix.
+ */
+async function explainMissingGraph(): Promise<void> {
+  if (graphHintChecked) return;
+  if (providers.size === 0 || [...providers.values()].every((p) => p.historyAvailable)) return;
+  graphHintChecked = true;
+  const ctx = activationContext;
+  if (!ctx || ctx.globalState.get<boolean>(GRAPH_HINT_DISMISSED)) return;
+
+  const line = `"enable-proposed-api": ["${ctx.extension.id}"]`;
+  const pick = await vscode.window.showInformationMessage(
+    'Diversion: the Source Control Graph is off. VS Code only lets Marketplace extensions use ' +
+    'its graph API after a one-time opt-in in argv.json.',
+    'Show Me How', "Don't Show Again",
+  );
+  if (pick === "Don't Show Again") {
+    await ctx.globalState.update(GRAPH_HINT_DISMISSED, true);
+    return;
+  }
+  if (pick !== 'Show Me How') return;
+  await vscode.env.clipboard.writeText(line);
+  // "Preferences: Configure Runtime Arguments" — opens argv.json for editing.
+  await vscode.commands.executeCommand('workbench.action.configureRuntimeArguments');
+  void vscode.window.showInformationMessage(
+    `Copied ${line} — paste it into argv.json as a new entry (mind the comma), save, ` +
+    'then fully quit and reopen VS Code. A window reload is not enough: argv.json is only read at startup.',
+  );
+}
+
 async function promptForDvPath(): Promise<void> {
   const current = vscode.workspace.getConfiguration('diversion').get<string>('path', '');
   const value = await vscode.window.showInputBox({
@@ -375,6 +413,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
   } else {
     log.info(`Activation complete. ${providers.size} Diversion repo(s) registered.`);
+    void explainMissingGraph();
   }
 }
 

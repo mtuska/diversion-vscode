@@ -18,7 +18,9 @@
   },
   "enabledApiProposals": [
     "scmHistoryProvider",
-    "scmActionButton"
+    "scmActionButton",
+    "contribSourceControlInputBoxMenu",
+    "contribSourceControlHistoryItemMenu"
   ],
   "categories": [
     "SCM Providers"
