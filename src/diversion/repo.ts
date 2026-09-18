@@ -117,6 +117,7 @@ export class Repo {
           paused: ws.Paused,
           readOnly: ws.ReadOnly,
           tier: ws.OrganizationTier,
+          ...(ws.AccountID ? { accountId: ws.AccountID } : {}),
         });
       }
     } catch (err) {
@@ -844,7 +845,21 @@ export class Repo {
     if (this.clashCache && Date.now() - this.clashCacheAt < CLASH_TTL_MS) {
       return this.clashCache;
     }
-    const clashes = await this.core.clashingEdits(this.identity.repoId, this.identity.workspaceId);
+    // "Who else is editing" needs to know who *you* are. Without the account
+    // ID every one of your own other workspaces reads as a teammate — one
+    // abandoned workspace produced 4,192 phantom clashes — so report nothing
+    // rather than a flood, and don't cache it: the daemon supplies the ID on
+    // the next identity refresh.
+    const self = this.identity.accountId;
+    if (!self) return [];
+
+    const all = await this.core.clashingEdits(this.identity.repoId, this.identity.workspaceId);
+    // Your own work in other workspaces (another machine, an old clone, an
+    // agent's workspace) is not a teammate clash. Diversion's Unreal plugin
+    // gets away without this because it only queries the paths you have
+    // open; we query the whole workspace, so a stale workspace of your own
+    // would otherwise badge thousands of files.
+    const clashes = all.filter((c) => c.authorId !== self);
     this.clashCache = clashes;
     this.clashCacheAt = Date.now();
     return clashes;

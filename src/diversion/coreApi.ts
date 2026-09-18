@@ -465,6 +465,7 @@ export class CoreApiClient {
           author: status.author?.full_name || status.author?.name || 'someone',
           kind,
         };
+        if (status.author?.id) clash.authorId = status.author.id;
         if (status.branch_name) clash.branchName = status.branch_name;
         if (status.workspace_id) clash.workspaceId = status.workspace_id;
         if (Number.isFinite(status.mtime)) clash.mtime = status.mtime! * 1000;

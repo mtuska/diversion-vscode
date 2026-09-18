@@ -163,6 +163,7 @@ function identityFromDaemon(ws: DaemonWorkspace, workspacePath: string): RepoIde
     paused: ws.Paused,
     readOnly: ws.ReadOnly,
     tier: ws.OrganizationTier,
+    ...(ws.AccountID ? { accountId: ws.AccountID } : {}),
   };
 }
 

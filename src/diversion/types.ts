@@ -48,6 +48,13 @@ export interface RepoIdentity {
   readOnly: boolean;
   /** From the daemon's workspace registry: INDIE / Studio / Enterprise. */
   tier: string;
+  /**
+   * The signed-in user's account (`dv.u.<id>`), from the daemon only. Used to
+   * tell your own work in other workspaces apart from a teammate's. Never
+   * read from the on-disk workspace marker, which can be committed into a
+   * repo — a planted ID could hide a real teammate's clashes.
+   */
+  accountId?: string;
 }
 
 // ─── AgentAPI wire types ──────────────────────────────────────────────
@@ -182,6 +189,8 @@ export interface ClashingEdit {
   path: string;
   /** Display name of whoever is touching it. */
   author: string;
+  /** Their account ID (`dv.u.<id>`), for telling them apart from the current user. */
+  authorId?: string;
   /** What they did to it. */
   kind: ChangeKind;
   /** Their branch, when the API reports one. */

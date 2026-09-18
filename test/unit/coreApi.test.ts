@@ -456,6 +456,14 @@ describe('CoreApiClient.clashingEdits', () => {
     expect(clash!.author).toBe('someone');
   });
 
+  it('carries the author account ID so callers can recognize themselves', async () => {
+    stubFetch([['/other_statuses', {
+      statuses: [entry('a.cpp', [{ workspace_id: 'w9', status: 3, author: { id: 'dv.u.jerome', full_name: 'Jerome' } }])],
+    }]]);
+    const [c] = await new CoreApiClient(fakeDaemon(), logger).clashingEdits(REPO, WS);
+    expect(c!.authorId).toBe('dv.u.jerome');
+  });
+
   it('handles an empty response', async () => {
     stubFetch([['/other_statuses', {}]]);
     expect(await new CoreApiClient(fakeDaemon(), logger).clashingEdits(REPO, WS)).toEqual([]);
