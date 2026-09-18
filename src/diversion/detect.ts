@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathEquals } from '../util/path.js';
 import type { DaemonClient } from './daemon.js';
@@ -16,14 +17,23 @@ import type { DaemonWorkspace, RepoIdentity } from './types.js';
  * uses this walk to find the actual repo root regardless of how the user
  * launched VS Code.
  */
-export async function findDiversionRoot(startDir: string): Promise<string | undefined> {
+export async function findDiversionRoot(
+  startDir: string,
+  agentHome: string = path.join(os.homedir(), '.diversion'),
+): Promise<string | undefined> {
   let current = path.resolve(startDir);
+  // The agent keeps its own state (config, logs, credentials, the binary) in
+  // `~/.diversion`, which looks exactly like a repo marker to this walk — so
+  // any folder opened under the home directory used to "find" a repo at `~`.
+  // Compare canonical paths: on Fedora Atomic `/home` is a symlink to
+  // `/var/home`, and VS Code and the OS disagree about which one to report.
+  const agentHomeReal = await realpathOrSelf(agentHome);
   // Cap at 64 levels to avoid pathological symlink loops.
   for (let i = 0; i < 64; i++) {
     const marker = path.join(current, '.diversion');
     try {
       const st = await fs.stat(marker);
-      if (st.isDirectory()) return current;
+      if (st.isDirectory() && (await realpathOrSelf(marker)) !== agentHomeReal) return current;
     } catch {
       // not present at this level, keep walking
     }
@@ -149,6 +159,10 @@ export async function detectRepo(
     // Daemon unreachable — fall through to filesystem-only identity.
   }
   return identityFromFilesystem(root);
+}
+
+async function realpathOrSelf(p: string): Promise<string> {
+  try { return await fs.realpath(p); } catch { return path.resolve(p); }
 }
 
 function identityFromDaemon(ws: DaemonWorkspace, workspacePath: string): RepoIdentity {
