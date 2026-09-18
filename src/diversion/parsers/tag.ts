@@ -45,10 +45,15 @@ interface TagJsonEnvelope {
  * Go backend vs snake_case from the wrapper) so we accept both.
  */
 export function parseTagList(stdout: string): TagInfo[] {
-  if (!stdout.trim()) return [];
+  // dv 1.6 prints "Agent appears to be down. Started the agent." ahead of the
+  // JSON when it has to auto-start the agent, which made the whole payload
+  // unparseable — and the first `dv tag --json` after an agent restart
+  // silently reported no tags. Parse from the first line that opens an object.
+  const start = stdout.search(/^\s*\{/m);
+  if (start === -1) return [];
   let env: TagJsonEnvelope;
   try {
-    env = JSON.parse(stdout) as TagJsonEnvelope;
+    env = JSON.parse(stdout.slice(start)) as TagJsonEnvelope;
   } catch {
     return [];
   }

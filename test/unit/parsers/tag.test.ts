@@ -36,6 +36,13 @@ describe('parseTagList', () => {
     expect(tags).toEqual([{ id: 'dv.tag.4', name: 'ok' }]);
   });
 
+  // dv 1.6 prints this ahead of the JSON when it has to auto-start the agent.
+  it('parses past the agent-started preamble', () => {
+    const out = 'Agent appears to be down. Started the agent.\n'
+      + '{"object":"Tag","items":[{"id":"dv.tag.1","name":"v1.0"}]}';
+    expect(parseTagList(out)).toEqual([{ id: 'dv.tag.1', name: 'v1.0' }]);
+  });
+
   it('returns empty for junk instead of throwing', () => {
     expect(parseTagList('')).toEqual([]);
     expect(parseTagList('not json')).toEqual([]);
