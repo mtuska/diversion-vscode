@@ -247,13 +247,26 @@ jobs:
       # this workflow has no pull_request trigger.
       #
       # `--allow-proposed-apis` is required because we ship with
-      # `enabledApiProposals` set in package.json (scmHistoryProvider for the
-      # Source Control Graph, scmActionButton for the big blue commit button).
-      # Without it, vsce refuses to publish even though the publisher account
-      # is allowlisted on the Marketplace side. Keep this flag in sync with
-      # the `enabledApiProposals` array in package.json.
+      # `enabledApiProposals` set in package.json (the Source Control Graph,
+      # the commit button, and the menus that hang off them). Without it vsce
+      # refuses to publish even though the publisher account is allowlisted
+      # on the Marketplace side.
+      #
+      # The list is read from the package.json being published rather than
+      # written out here. It used to be hardcoded with a "keep in sync"
+      # comment; v0.8.3 added two proposals, `vsce package` doesn't check,
+      # and the Marketplace publish failed after the GitHub release and npm
+      # had already gone out.
       - name: Publish to VS Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
           VSIX: ${{ steps.artifacts.outputs.vsix }}
-        run: npx vsce publish --no-dependencies --packagePath "$VSIX" --allow-proposed-apis scmHistoryProvider scmActionButton
+        run: |
+          apis=$(node -p "(require('./package.json').enabledApiProposals || []).join(' ')")
+          echo "Allowing proposed APIs: ${apis:-(none)}"
+          if [ -n "$apis" ]; then
+            # Unquoted on purpose: one argument per proposal name.
+            npx vsce publish --no-dependencies --packagePath "$VSIX" --allow-proposed-apis $apis
+          else
+            npx vsce publish --no-dependencies --packagePath "$VSIX"
+          fi
