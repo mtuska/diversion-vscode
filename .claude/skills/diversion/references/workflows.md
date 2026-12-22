@@ -45,7 +45,7 @@ Imports full history. For Git LFS sources, see <https://docs.diversion.dev/basic
 
 Diversion has a built-in code-review primitive called **draft commits**. Instead of merging immediately, you create a draft commit on a branch, request review, get comments, then convert it to a real commit.
 
-The CLI surface for this is limited; most review work happens in the web UI (`dv view` to open it). The relevant doc pages:
+The CLI surface for this is limited; most review work happens in the web UI (`dv view --web` to open it). The relevant doc pages:
 
 - <https://docs.diversion.dev/basic/draft-commits.md>
 - <https://docs.diversion.dev/basic/reviews.md>

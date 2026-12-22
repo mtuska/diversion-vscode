@@ -113,8 +113,8 @@ This is the working set. For full flags and less-common commands, see `reference
 | Apply a shelf | `dv shelf apply <name>` |
 | Lock a binary asset | `dv lock path/to/Asset.uasset` |
 | Release a lock | `dv lock -d path/to/Asset.uasset` |
-| List locks | `dv lock` |
-| Open the current workspace in the web UI | `dv view` |
+| List locks (first 100; `-n` for more) | `dv lock` |
+| Open the current workspace in the desktop app (`--web` for the browser) | `dv view` |
 | Pause background sync (e.g., on flaky network) | `dv workspace pause` |
 | Resume sync | `dv workspace resume` |
 
@@ -171,7 +171,7 @@ dv checkout main                    # switch back
 dv merge feature/inventory-ui       # bring it in
 ```
 
-If the merge has conflicts, Diversion holds them in the cloud rather than writing inline conflict markers into your working tree (this differs from git). Open the desktop app or run `dv view` to launch the web UI, and resolve conflicts there. For binary files like `.uasset` that cannot be auto-merged, the desktop app is the right tool — picking a winner manually in the CLI risks data loss. Hard locks prevent binary merge conflicts in the first place when used correctly.
+If the merge has conflicts, Diversion holds them in the cloud rather than writing inline conflict markers into your working tree (this differs from git). Run `dv view` to open the desktop app (`--web` for the browser), and resolve conflicts there. For binary files like `.uasset` that cannot be auto-merged, the desktop app is the right tool — picking a winner manually in the CLI risks data loss. Hard locks prevent binary merge conflicts in the first place when used correctly.
 
 To clean up a finished branch:
 

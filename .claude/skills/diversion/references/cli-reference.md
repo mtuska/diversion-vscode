@@ -6,7 +6,7 @@ For any command, `dv help <command>` shows the in-CLI help, which is authoritati
 
 **`dv --help` does not list every command.** `verify`, `ls`, `mv`, `rm`, `mkdir`, `review`, and `version` are all real but hidden from the top-level listing. Check `dv help <command>` before concluding something doesn't exist.
 
-**`dv` prompts on stdin and does not detect a non-TTY.** A command that would ask for confirmation blocks forever when run from a script or an agent rather than failing. Always pass the skip-flag: `reset -f`, `clean -f`, `branch -d ... -f`, `tag -d ... -f`, `shelf apply/delete -f`, and one flag from *each* group on `checkout` (`--take-changes|--shelve-changes|--discard-changes` and `--apply-shelf|--ignore-shelf`). Redirecting stdin from `/dev/null` is a usable backstop — it turns the hang into a fast failure — but the flag is what makes the command succeed.
+**Without a terminal, `dv` does not prompt.** A command that would ask for confirmation exits with code 3 and names the flag that answers it. Set `DIVERSION_NO_PROMPT=1` to force this. Builds before late November 2026 block forever instead. Always pass the skip-flag: `reset -f`, `clean -f`, `branch -d ... -f`, `tag -d ... -f`, `shelf apply/delete -f`, and one flag from *each* group on `checkout` (`--take-changes|--shelve-changes|--discard-changes` and `--apply-shelf|--ignore-shelf`).
 
 ## Repository commands
 
@@ -85,13 +85,13 @@ Print the current branch name only. Useful for scripting.
 
 ### `dv checkout <ref> [--take-changes | --shelve-changes | --discard-changes] [--apply-shelf | --ignore-shelf] [--nowait]`
 
-Switch to a branch, commit, or tag. The change-handling flags decide what happens to uncommitted work in the current workspace; the shelf flags decide whether shelved changes on the target are auto-applied. **Both default to prompting**, so a scripted checkout needs one flag from each group or it hangs — see the prompts note at the top of this file. `--nowait` returns before the local file sync finishes.
+Switch to a branch, commit, or tag. The change-handling flags decide what happens to uncommitted work in the current workspace; the shelf flags decide whether shelved changes on the target are auto-applied. **Both default to prompting**, so a scripted checkout needs one flag from each group or it fails — see the prompts note at the top of this file. `--nowait` returns before the local file sync finishes.
 
 ### `dv merge <other_id> [--into <branch>] [--delete-branch] [--conflict_resolution <strategy>] [-l]`
 
 Merge a branch or commit into the current branch. `--into` overrides the destination; `--delete-branch` removes the source afterwards.
 
-Conflict strategies: `manual` (default — parks the merge for per-block resolution in the Diversion app), `keep-destination`, `accept-incoming`. **This enum is not the same as `dv revert`/`dv update`**, which use `keep-current` where merge uses `keep-destination`.
+Conflict strategies: `manual` (default — parks the merge for per-block resolution in the Diversion app), `keep-destination`, `accept-incoming`, `merge-tool` (your tools from `dv merge-tool`), `ai` (text files only, Professional plan or higher; leaves the merge open if any conflict remains). **This enum is not the same as `dv revert`/`dv update`**, which use `keep-current` where merge uses `keep-destination`. `--skip-picked-changes` leaves out changes the destination already received through a cherry-pick.
 
 `dv merge -l` lists open (unresolved) merges. A conflicting merge exits 0 and is parked server-side rather than failing, so `-l` is the only way to tell "merged" from "stopped on conflicts". These are *not* the `.dv-conflict` sidecar files — those are sync conflicts on disk and are a separate mechanism.
 
@@ -105,7 +105,7 @@ Apply the changes from one commit to the current workspace.
 
 ### `dv revert <commit_id> [--conflict_resolution <strategy>]`
 
-Create a new commit that inverts an old one. Strategies for conflicts: `manual` (default), `keep-current`, `accept-incoming`.
+Create a new commit that inverts an old one. Strategies for conflicts: `manual` (default), `keep-current`, `accept-incoming`, `merge-tool`, `ai`.
 
 ### `dv revert-to-commit <commit_id>`
 
@@ -170,9 +170,9 @@ dv shelf delete <shelf> [-f]
 
 `<shelf>` accepts an ID or a name. `apply` deletes the shelf unless `--keep`.
 
-### `dv review <title> [--into <base_ref>] [-d <description>]`
+### `dv review create --title <title> [--base <base_ref>] [--body <text>] [--reviewer <list>]`
 
-Open a review request for the current branch. Defaults to merging into the repository's default branch.
+Open a review request for the current branch. Defaults to merging into the repository's default branch. `--reviewer` takes comma-separated collaborator emails, user IDs, or `@slothbot` for an AI review. `dv review edit <review_id> --add-reviewer <list>` adds reviewers; `dv review view <review_id>` shows the status.
 
 ## Collaboration commands
 
@@ -184,9 +184,9 @@ Invite a collaborator to the current repo. The mode is uppercase and defaults to
 
 Currently not implemented per docs; placeholder.
 
-### `dv lock [path]` / `dv lock -d <path> [-f]`
+### `dv lock [path] [-n <limit>]` / `dv lock -d <paths...> [--locked-by <user>] [-f]`
 
-Hard locks. Bare `dv lock` lists locks. `dv lock <path>` acquires. `dv lock -d <path>` releases; `-f` force-releases another user's lock and requires admin. Hard locks need a Studio or Enterprise subscription — on lower tiers dv returns a 403 wrapped in boilerplate. See SKILL.md "hard locks" section for the full picture.
+Hard locks. Bare `dv lock` lists the first 100 locks; raise that with `-n`. `dv lock <path>` acquires. `dv lock -d <paths...>` releases, and a folder releases every lock you hold under it (`.` at the root means the whole repo). `--locked-by <email>` releases all of one user's locks; `-f` force-releases another user's lock and requires admin. Hard locks need a Studio or Enterprise subscription — on lower tiers dv returns a 403 wrapped in boilerplate. See SKILL.md "hard locks" section for the full picture.
 
 ## File commands
 
@@ -222,9 +222,21 @@ Show details of a commit (message, author, changed files, diff). `ref` accepts a
 
 Show line-by-line commit attribution for a text file. Equivalent to `git blame`.
 
-### `dv view`
+### `dv view [--web]`
 
-Open the current workspace in the Diversion web UI in a browser.
+Open the current workspace in the desktop app, or in the browser if the app isn't installed. `--web` always uses the browser.
+
+### Newer commands
+
+Run `dv help <command>` for flags.
+
+* `dv soft-locks [paths...] [--json]`: files you changed that another workspace or branch also changed.
+* `dv worktree add|list|remove`: extra checkouts of the repo, each with its own workspace.
+* `dv submodule add|repin|rm|status|update|auto-update`: mount another repo at a pinned commit.
+* `dv bisect start|good|bad|skip|run|log|reset`: find the commit that introduced a bug.
+* `dv tracked-ignored [--json]`: tracked files that match an ignore rule.
+* `dv conflict-backups list|clear`: list or remove `.dv-conflict` files.
+* `dv api <path> [-X <method>] [-d <body>]`: call the Diversion API with your CLI sign-in.
 
 ### `dv status [paths...] [--sync-only] [--nowait] [--commit-id-only] [--no-limit]`
 
