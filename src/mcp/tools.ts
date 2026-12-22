@@ -125,7 +125,7 @@ export function registerAllTools(
       lines.push(`Repository: ${repo.info.repoName}`);
       lines.push(`Branch: ${repo.info.branchName || '<unknown>'}`);
       lines.push(`Commit: ${repo.info.commitId || '<none>'}`);
-      if (repo.info.paused) lines.push('Sync: PAUSED');
+      if (repo.info.paused) lines.push(`Sync: PAUSED${repo.info.pauseReason ? ` (${repo.info.pauseReason})` : ''}`);
       if (repo.info.readOnly) lines.push('ReadOnly: true');
       lines.push(`Workspace path: ${repo.root}`);
       lines.push('');
@@ -686,17 +686,17 @@ export function registerAllTools(
       inputSchema: {
         ...repoArg,
         ref: z.string().describe('Branch / tag / commit to merge into the current branch.'),
-        conflictResolution: z.enum(['manual', 'keep-destination', 'accept-incoming']).optional()
-          .describe('How to resolve conflicts. Default `manual` parks the merge for the app.'),
+        conflictResolution: z.enum(['manual', 'keep-destination', 'accept-incoming', 'ai']).optional()
+          .describe('How to resolve conflicts. Default `manual` parks the merge for the app. `ai` resolves ' +
+            'text conflicts and needs a Professional plan or higher; anything it cannot resolve stays parked.'),
+        skipPickedChanges: z.boolean().optional()
+          .describe('Leave out changes this branch already received through a cherry-pick.'),
       },
     },
     safe(registry, async (args, repo) => {
       const ref = nonEmpty('ref', args.ref);
-      // Snapshot first: an unrelated merge parked earlier must not be reported
-      // as this one having stopped on conflicts.
-      const before = new Set((await repo.listOpenMerges().catch(() => [])).map((m) => m.id));
-      await repo.merge(ref, args.conflictResolution);
-      const parked = (await repo.listOpenMerges().catch(() => [])).filter((m) => !before.has(m.id));
+      const parked = await repo.mergesParkedBy(
+        () => repo.merge(ref, args.conflictResolution, args.skipPickedChanges));
       if (parked.length > 0) {
         return text(
           `Merge of "${ref}" stopped on conflicts; ${parked.length} unresolved merge(s) ` +
@@ -735,11 +735,18 @@ export function registerAllTools(
       inputSchema: {
         ...repoArg,
         commit: z.string().describe('Commit ID to revert.'),
-        conflictResolution: z.enum(['manual', 'keep-current', 'accept-incoming']).optional(),
+        conflictResolution: z.enum(['manual', 'keep-current', 'accept-incoming', 'ai']).optional(),
       },
     },
     safe(registry, async (args, repo) => {
-      await repo.revertCommit(nonEmpty('commit', args.commit), args.conflictResolution);
+      const parked = await repo.mergesParkedBy(
+        () => repo.revertCommit(nonEmpty('commit', args.commit), args.conflictResolution));
+      if (parked.length > 0) {
+        return text(
+          `Revert of ${args.commit} stopped on conflicts; resolve them in the Diversion app ` +
+          `(${parked.map((m) => m.id).join(', ')}).`,
+        );
+      }
       return text(`Reverted ${args.commit}.`);
     }),
   );
@@ -980,7 +987,8 @@ export function registerAllTools(
       description: 'Release a hard lock previously acquired on a path.',
       inputSchema: {
         ...repoArg,
-        path: z.string().describe('Repo-relative path to unlock.'),
+        path: z.string().describe(
+          'Repo-relative path to unlock. A directory releases every lock you hold under it.'),
       },
     },
     safe(registry, async (args, repo) => {
@@ -1049,7 +1057,7 @@ export function registerAllTools(
     {
       title: 'Diversion: open the workspace in the web UI',
       description:
-        'Spawn `dv view` to open the workspace in the Diversion web UI. Fire-and-forget — ' +
+        'Spawn `dv view --web` to open the workspace in the Diversion web UI. Fire-and-forget — ' +
         'returns immediately. Requires a browser on the same host as the dv CLI.',
       inputSchema: { ...repoArg },
     },

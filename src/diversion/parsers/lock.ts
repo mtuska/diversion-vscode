@@ -7,6 +7,9 @@ export interface LockInfo {
   raw: string;
 }
 
+/** The row format in dv 1.6: `<path>\tlocked by <holder>\tat <time>`. */
+const LOCK_ROW = /^(.+?)\tlocked by (.+?)\tat .+$/;
+
 const EMPTY_PATTERNS = [
   /^no active locks/i,
   /^no locks/i,
@@ -27,11 +30,11 @@ const HOLDER_INLINE_PATTERNS = [
 /**
  * Parse `dv lock` (no-args) output into LockInfo entries.
  *
- * The exact output shape isn't documented in `dv help lock` and we couldn't
- * capture it against a populated lock list (the test workspace had none).
- * The parser is intentionally lenient: it skips the empty/header lines and
- * tries multiple heuristics for splitting each remaining line into
- * path + holder. Anything we can't parse becomes a `LockInfo` with the raw
+ * {@link LOCK_ROW} comes from the format string in the dv 1.6.2014 binary; we
+ * still haven't captured a populated list (no test repo has the paid tier).
+ * So rows that don't match it fall through to a lenient path: skip the
+ * empty/header lines and try multiple heuristics for splitting each remaining
+ * line into path + holder. Anything we can't parse becomes a `LockInfo` with the raw
  * line preserved on `raw` and `holder` undefined — better than silently
  * losing locks. Update the heuristics when we see real output in the wild.
  */
@@ -40,6 +43,12 @@ export function parseLockList(stdout: string): LockInfo[] {
   for (const rawLine of stdout.split(/\r?\n/)) {
     const line = rawLine.replace(/\s+$/, '');
     if (!line.trim()) continue;
+    // Before the header check, which would drop a lock under `Path/` or `Lock/`.
+    const row = LOCK_ROW.exec(line);
+    if (row) {
+      out.push({ path: row[1]!, holder: row[2]!, raw: line });
+      continue;
+    }
     if (EMPTY_PATTERNS.some((p) => p.test(line))) return [];
     if (HEADER_PATTERNS.some((p) => p.test(line))) continue;
 

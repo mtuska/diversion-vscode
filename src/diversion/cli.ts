@@ -80,9 +80,13 @@ export const DEFAULT_MAX_BYTES = 64 * 1024 * 1024;
  * returning false and we would report failures as successes. That is a much
  * worse failure than a garbled string, and this is the cheap insurance.
  *
+ * `DIVERSION_NO_PROMPT` makes a command that would ask a question exit 3 and
+ * name the flag that answers it. dv infers this without a terminal, but a
+ * hidden Windows console still looks like one.
+ *
  * Caller-supplied `env` still wins, so a test can opt out.
  */
-const FORCED_LOCALE: NodeJS.ProcessEnv = { LC_ALL: 'C', LANG: 'C' };
+const FORCED_ENV: NodeJS.ProcessEnv = { LC_ALL: 'C', LANG: 'C', DIVERSION_NO_PROMPT: '1' };
 
 export interface DvResult {
   stdout: string;
@@ -174,7 +178,7 @@ function spawnDv(args: readonly string[], opts: DvRunOptions): Promise<DvResult>
     try {
       child = spawn(dvPath, [...args], {
         cwd: opts.cwd,
-        env: { ...process.env, ...FORCED_LOCALE, ...opts.env },
+        env: { ...process.env, ...FORCED_ENV, ...opts.env },
         stdio: ['pipe', 'pipe', 'pipe'],
       });
     } catch (err) {
@@ -270,7 +274,8 @@ function spawnDv(args: readonly string[], opts: DvRunOptions): Promise<DvResult>
       });
     });
 
-    // Close stdin unconditionally. `dv` does not detect a non-TTY: several
+    // Close stdin unconditionally. dv before late November 2026 does not
+    // detect a non-TTY and ignores DIVERSION_NO_PROMPT: several
     // subcommands prompt for confirmation (`reset` without -f, `checkout` when
     // the target branch has shelved changes, `merge` on conflicts) and, with an
     // open pipe, block forever waiting on an answer nobody can give. Because

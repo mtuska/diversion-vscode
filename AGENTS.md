@@ -197,11 +197,12 @@ Two hard rules that survive all of the above:
   CoreAPI `get_status` endpoint — the cloud's view lags a local edit by
   a sync roundtrip and paginates at 1500 with a truncation flag. A file
   the user just edited must appear in the SCM panel *now*.
-- **`dv` blocks on stdin prompts** and does not detect a non-TTY. Any
-  subcommand with a confirmation prompt needs its skip-flag (`reset -f`,
-  `checkout --ignore-shelf`, `shelf apply -f`). `cli.ts` closes stdin on
-  every spawn as a backstop, but the flag is still the right fix — EOF
-  makes dv fail, the flag makes it succeed.
+- **`dv` never gets to ask a question.** Any subcommand with a
+  confirmation prompt needs its skip-flag (`reset -f`,
+  `checkout --ignore-shelf`, `shelf apply -f`). `cli.ts` sets
+  `DIVERSION_NO_PROMPT=1` (dv exits 3 and names the missing flag) and
+  closes stdin (older dv hangs on the prompt otherwise), but those only
+  make dv fail; the flag makes it succeed.
 
 ## Commands
 

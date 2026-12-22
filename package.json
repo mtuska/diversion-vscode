@@ -1178,8 +1178,12 @@
             "ref": { "type": "string", "description": "Branch / tag / commit to merge." },
             "conflictResolution": {
               "type": "string",
-              "enum": ["manual", "keep-destination", "accept-incoming"],
-              "description": "How to resolve conflicts. Default manual parks the merge for the Diversion app."
+              "enum": ["manual", "keep-destination", "accept-incoming", "ai"],
+              "description": "How to resolve conflicts. Default manual parks the merge for the Diversion app. ai resolves text conflicts and needs a Professional plan or higher; anything it cannot resolve stays parked."
+            },
+            "skipPickedChanges": {
+              "type": "boolean",
+              "description": "Leave out changes this branch already received through a cherry-pick."
             }
           }
         }
@@ -1231,7 +1235,7 @@
           "properties": {
             "repo": { "type": "string" },
             "commit": { "type": "string" },
-            "conflictResolution": { "type": "string", "enum": ["manual", "keep-current", "accept-incoming"] }
+            "conflictResolution": { "type": "string", "enum": ["manual", "keep-current", "accept-incoming", "ai"] }
           }
         }
       },

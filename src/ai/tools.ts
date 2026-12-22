@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
-import type { Repo } from '../diversion/repo.js';
+import type { MergeResolution, Repo, RevertResolution } from '../diversion/repo.js';
 import type { Logger } from '../util/log.js';
 import { isInsideOrEqual } from '../util/path.js';
 
@@ -38,10 +38,11 @@ interface CheckoutArg extends RepoArg {
 interface MergeArg extends RepoArg {
   ref: string;
   /** Merge's enum differs from revert/update: `keep-destination`, not `keep-current`. */
-  conflictResolution?: 'manual' | 'keep-destination' | 'accept-incoming';
+  conflictResolution?: MergeResolution;
+  skipPickedChanges?: boolean;
 }
 interface RevertArg extends CommitIdArg {
-  conflictResolution?: 'manual' | 'keep-current' | 'accept-incoming';
+  conflictResolution?: RevertResolution;
 }
 interface RestoreArg extends RepoArg { ref: string; path: string }
 interface DiscardAllArg extends RepoArg { includeNew?: boolean }
@@ -129,7 +130,7 @@ async function statusBody(repo: Repo): Promise<string> {
   lines.push(`Repository: ${repo.info.repoName}`);
   lines.push(`Branch: ${repo.info.branchName || '<unknown>'}`);
   lines.push(`Commit: ${repo.info.commitId || '<none>'}`);
-  if (repo.info.paused) lines.push('Sync: PAUSED');
+  if (repo.info.paused) lines.push(`Sync: PAUSED${repo.info.pauseReason ? ` (${repo.info.pauseReason})` : ''}`);
   if (repo.info.readOnly) lines.push('ReadOnly: true');
   lines.push(`Workspace path: ${repo.root}`);
   lines.push('');
@@ -347,13 +348,8 @@ async function checkoutBody(repo: Repo, args: CheckoutArg): Promise<string> {
 
 async function mergeBody(repo: Repo, args: MergeArg): Promise<string> {
   const ref = nonEmpty('ref', args.ref);
-  // Snapshot first: an unrelated merge parked earlier must not be reported as
-  // this one having stopped on conflicts.
-  const before = new Set((await repo.listOpenMerges().catch(() => [])).map((m) => m.id));
-  await repo.merge(ref, args.conflictResolution);
-  // dv exits 0 whether the merge landed or was parked on conflicts, so the
-  // only honest way to report the outcome is to ask which happened.
-  const parked = (await repo.listOpenMerges().catch(() => [])).filter((m) => !before.has(m.id));
+  const parked = await repo.mergesParkedBy(
+    () => repo.merge(ref, args.conflictResolution, args.skipPickedChanges));
   if (parked.length > 0) {
     return `Merge of "${ref}" stopped on conflicts; ${parked.length} unresolved merge(s). ` +
       `Conflicting blocks are resolved in the Diversion app, not on disk.`;
@@ -375,7 +371,11 @@ async function cherryPickBody(repo: Repo, args: CommitIdArg): Promise<string> {
 }
 
 async function revertCommitBody(repo: Repo, args: RevertArg): Promise<string> {
-  await repo.revertCommit(nonEmpty('commit', args.commit), args.conflictResolution);
+  const parked = await repo.mergesParkedBy(
+    () => repo.revertCommit(nonEmpty('commit', args.commit), args.conflictResolution));
+  if (parked.length > 0) {
+    return `Revert of ${args.commit} stopped on conflicts; resolve them in the Diversion app.`;
+  }
   return `Reverted ${args.commit}.`;
 }
 

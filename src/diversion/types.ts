@@ -15,7 +15,8 @@ export interface DaemonWorkspace {
   RepoName: string;
   ReadOnly: boolean;
   DigestMethod: string;
-  OrganizationTier: string;
+  /** Why the agent stopped sync. Empty/null when running or paused by the user. */
+  PauseReason?: string | null;
 }
 
 export type DaemonWorkspaces = Record<string, DaemonWorkspace>;
@@ -46,8 +47,8 @@ export interface RepoIdentity {
   commitId: string;
   paused: boolean;
   readOnly: boolean;
-  /** From the daemon's workspace registry: INDIE / Studio / Enterprise. */
-  tier: string;
+  /** Set when the agent paused sync itself because of an error. */
+  pauseReason?: string;
   /**
    * The signed-in user's account (`dv.u.<id>`), from the daemon only. Used to
    * tell your own work in other workspaces apart from a teammate's. Never

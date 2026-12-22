@@ -73,8 +73,7 @@ export class StatusBar implements vscode.Disposable {
       `Branch: ${id.branchName} (${id.branchId})`,
       `Commit: ${id.commitId}`,
       `Workspace ID: ${id.workspaceId}`,
-      `Tier: ${id.tier || '(unknown)'}`,
-      `Sync: ${indicator.tooltip}`,
+      `Sync: ${indicator.tooltip}${sync?.IsPaused && id.pauseReason ? ` — ${id.pauseReason}` : ''}`,
       'Click to switch branch',
     ].join('\n');
     this.item.show();

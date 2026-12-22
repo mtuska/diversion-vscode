@@ -31,7 +31,9 @@ See the [Language Model Tools](#language-model-tools) section for the full tool 
 ## Requirements
 
 - The `dv` CLI on your `PATH` (or set `diversion.path`). The extension
-  defaults to `dv` on macOS / Linux and `dv.exe` on Windows.
+  defaults to `dv` on macOS / Linux and `dv.exe` on Windows. Verified
+  against dv 1.6.2014 (December 2026); older builds lack `dv lock -n`,
+  so listing locks fails on them. dv updates itself.
 - A workspace cloned with `dv clone` or initialized with `dv init`. The
   extension activates whenever the open folder is inside a Diversion repo
   — opening a sub-directory of a `.diversion/`-marked tree works too; we
@@ -295,7 +297,7 @@ The tools are otherwise identical; both share the same `Repo` facade, the same p
 | `dv_resume_sync` / `#dvResumeSync` | Resume background sync |
 | `dv_update_workspace` / `#dvUpdateWorkspace` | Force-pull base-branch updates |
 | `dv_verify` / `#dvVerify` | Run dv's integrity verification |
-| `dv_open_in_web` *(MCP only)* | Open the workspace in the Diversion web UI (`dv view`). The VS Code extension already has a `Diversion: Open in Web UI` palette command for this |
+| `dv_open_in_web` *(MCP only)* | Open the workspace in the Diversion web UI (`dv view --web`). The VS Code extension already has a `Diversion: Open in Web UI` palette command for this |
 
 In multi-repo workspaces every tool accepts an optional `repo` argument (repo name or absolute path). With a single repo open it can be omitted.
 
@@ -303,7 +305,8 @@ In multi-repo workspaces every tool accepts an optional `repo` argument (repo na
 
 - Selective sync editor (`dv preferences sync_paths_rules`).
 - Workspace switcher (multiple workspaces of the same repo).
-- Review requests — `dv review` can open one, but there's no endpoint to read review state back, so there's nothing to render.
+- Reading reviews — the extension can open a review request and name reviewers, but doesn't list reviews or show their status yet. The CoreAPI (`/repos/{id}/reviews`) and `dv review view` now make this possible.
+- `dv worktree`, `dv submodule`, `dv bisect`, and `dv tracked-ignored`.
 - Multi-lane DAG layout in the graph (currently linear-with-merge-markers).
 - There is **no** Push or Pull — Diversion auto-syncs commits. This is by design, not an oversight.
 
@@ -387,7 +390,7 @@ For the v0.1 design rationale, mapping of VS Code SCM concepts to `dv` commands,
 - Always parse `dv` output through small, fixture-backed parsers — never a single mega-regex.
 - Never invent an auth flow. The CoreAPI bearer is minted by the local agent and kept in memory only — we never handle the user's credentials.
 - Writes go through the `dv` CLI so the local agent stays authoritative on sync state. The sole exception is merge-conflict resolution, which has no CLI equivalent.
-- Never assume `dv` detects a non-TTY. Pass the skip-flag on anything that prompts, or it hangs forever.
+- Pass the skip-flag on anything that prompts. Current `dv` fails with exit code 3 instead of asking; older builds hang.
 
 ## License
 

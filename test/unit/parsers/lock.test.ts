@@ -8,6 +8,17 @@ describe('parseLockList', () => {
     expect(parseLockList('')).toEqual([]);
   });
 
+  it('parses dv 1.6 rows without folding the time into the holder', () => {
+    const r = parseLockList(
+      'Content/My Map.umap\tlocked by Alex Rivera\tat 12-02-2026 15:44:32\n' +
+      'Lock/Door.uasset\tlocked by bob@example.com\tat 12-02-2026 15:45:00\n',
+    );
+    expect(r.map(({ path, holder }) => ({ path, holder }))).toEqual([
+      { path: 'Content/My Map.umap', holder: 'Alex Rivera' },
+      { path: 'Lock/Door.uasset', holder: 'bob@example.com' },
+    ]);
+  });
+
   it('handles "Locked by ..." trailing form', () => {
     const r = parseLockList('Content/Hero.uasset - Locked by alice@example.com\n');
     expect(r).toEqual([

@@ -43,6 +43,13 @@ export interface RepoState {
  */
 export const MAX_COMMIT_MESSAGE_LEN = 16384;
 
+/** `dv lock` lists 100 locks unless told otherwise; high enough to mean "all". */
+const LOCK_LIST_LIMIT = 100_000;
+
+/** `ai` needs a Professional plan or higher and may still leave the merge open. */
+export type MergeResolution = 'manual' | 'keep-destination' | 'accept-incoming' | 'ai';
+export type RevertResolution = 'manual' | 'keep-current' | 'accept-incoming' | 'ai';
+
 /**
  * How long a clash snapshot stays fresh. Other people's in-flight work moves
  * on a human timescale, and this is a cloud round-trip driven by explorer
@@ -116,7 +123,7 @@ export class Repo {
           commitId: ws.CommitID,
           paused: ws.Paused,
           readOnly: ws.ReadOnly,
-          tier: ws.OrganizationTier,
+          pauseReason: ws.PauseReason || undefined,
           ...(ws.AccountID ? { accountId: ws.AccountID } : {}),
         });
       }
@@ -190,7 +197,7 @@ export class Repo {
    */
   async getState(token?: CancellationLike): Promise<RepoState> {
     const [statusResult, diffResult, conflicts] = await Promise.all([
-      runDvOrThrow(['status'], { cwd: this.root, dvPath: this.dvPath, token }),
+      runDvOrThrow(['status', '--no-limit'], { cwd: this.root, dvPath: this.dvPath, token }),
       runDvOrThrow(['diff', '--name-status', '--color', 'never'], {
         cwd: this.root, dvPath: this.dvPath, token,
       }),
@@ -391,11 +398,24 @@ export class Repo {
    */
   async merge(
     ref: string,
-    conflictResolution?: 'manual' | 'keep-destination' | 'accept-incoming',
+    conflictResolution?: MergeResolution,
+    skipPickedChanges = false,
   ): Promise<void> {
     const args = ['merge', safeRef(ref)];
     if (conflictResolution) args.push('--conflict_resolution', conflictResolution);
+    if (skipPickedChanges) args.push('--skip-picked-changes');
     await runDvOrThrow(args, { cwd: this.root, dvPath: this.dvPath, timeoutMs: 0 });
+  }
+
+  /**
+   * Run `op` and return the merges it left open. dv exits 0 whether a merge
+   * landed or was parked on conflicts, so the only honest way to report the
+   * outcome is to ask. Merges parked earlier are excluded.
+   */
+  async mergesParkedBy(op: () => Promise<void>): Promise<OpenMerge[]> {
+    const before = new Set((await this.listOpenMerges().catch(() => [])).map((m) => m.id));
+    await op();
+    return (await this.listOpenMerges().catch(() => [])).filter((m) => !before.has(m.id));
   }
 
   /**
@@ -412,12 +432,22 @@ export class Repo {
 
   /**
    * Open a review request for the current branch. `into` defaults to the
-   * repository's default branch on dv's side.
+   * repository's default branch on dv's side. `reviewers` is dv's
+   * comma-separated list of emails, user IDs, or `@slothbot`.
+   *
+   * Uses `review create --title`, not `review <title>`: a review titled "view"
+   * or "edit" would otherwise be read as that sub-command.
    */
-  async createReview(title: string, description?: string, into?: string): Promise<string> {
-    const args = ['review', safeRef(title, 'title')];
-    if (into) args.push('--into', safeRef(into, 'branch'));
-    if (description) args.push('-d', description);
+  async createReview(
+    title: string,
+    description?: string,
+    into?: string,
+    reviewers?: string,
+  ): Promise<string> {
+    const args = ['review', 'create', '--title', safeRef(title, 'title')];
+    if (into) args.push('--base', safeRef(into, 'branch'));
+    if (description) args.push('--body', description);
+    if (reviewers) args.push('--reviewer', safeRef(reviewers, 'reviewer'));
     const r = await runDvOrThrow(args, { cwd: this.root, dvPath: this.dvPath, timeoutMs: 60_000 });
     return r.stdout.trim();
   }
@@ -618,6 +648,11 @@ export class Repo {
    * CLI exits as soon as the browser has been signaled.
    */
   async openInWeb(): Promise<void> {
+    await runDv(['view', '--web'], { cwd: this.root, dvPath: this.dvPath, timeoutMs: 5_000 });
+  }
+
+  /** Open the workspace in the desktop app, or the web UI if it isn't installed. */
+  async openInApp(): Promise<void> {
     await runDv(['view'], { cwd: this.root, dvPath: this.dvPath, timeoutMs: 5_000 });
   }
 
@@ -687,7 +722,7 @@ export class Repo {
   }
 
   /** Revert the changes of a past commit (creates a new commit that inverts it). */
-  async revertCommit(commitId: string, conflictResolution?: 'manual' | 'keep-current' | 'accept-incoming'): Promise<void> {
+  async revertCommit(commitId: string, conflictResolution?: RevertResolution): Promise<void> {
     const args = ['revert', safeRef(commitId, 'commit')];
     if (conflictResolution) args.push('--conflict_resolution', conflictResolution);
     await runDvOrThrow(args, { cwd: this.root, dvPath: this.dvPath, timeoutMs: 0 });
@@ -875,7 +910,7 @@ export class Repo {
     if (this.locksCache && Date.now() - this.locksCacheAt < 5_000) {
       return this.locksCache;
     }
-    const r = await runDvOrThrow(['lock'], { cwd: this.root, dvPath: this.dvPath });
+    const r = await runDvOrThrow(['lock', '-n', String(LOCK_LIST_LIMIT)], { cwd: this.root, dvPath: this.dvPath });
     const locks = parseLockList(r.stdout);
     this.locksCache = locks;
     this.locksCacheAt = Date.now();

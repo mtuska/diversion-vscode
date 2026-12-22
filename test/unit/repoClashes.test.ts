@@ -15,7 +15,7 @@ const daemon = {
 const identity = (accountId?: string) => ({
   workspaceId: 'dv.ws.here', workspacePath: '/tmp/ws', repoId: 'dv.repo.r', repoName: 'r',
   branchId: 'dv.branch.1', branchName: 'main', commitId: 'dv.commit.1',
-  paused: false, readOnly: false, tier: '',
+  paused: false, readOnly: false,
   ...(accountId ? { accountId } : {}),
 });
 

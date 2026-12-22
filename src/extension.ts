@@ -915,9 +915,8 @@ async function daemonHealthCommand(): Promise<void> {
     const url = await daemon.baseUrl();
     const workspaces = await daemon.workspaces();
     const count = Object.keys(workspaces).length;
-    const tiers = new Set(Object.values(workspaces).map((w) => w.OrganizationTier));
     void vscode.window.showInformationMessage(
-      `Diversion daemon: dv ${health.Version} · ${url} · ${count} workspace(s) registered · tier(s): ${[...tiers].join(', ')}`,
+      `Diversion daemon: dv ${health.Version} · ${url} · ${count} workspace(s) registered`,
       { modal: false },
     );
   } catch (err) {
@@ -2428,6 +2427,11 @@ async function mergeCommand(): Promise<void> {
   const go = await vscode.window.showQuickPick(
     [
       { label: `$(git-merge) Merge ${pick.branchName} into ${current}`, action: 'merge' as const },
+      {
+        label: '$(sparkle) Merge, resolving text conflicts with AI',
+        description: 'Professional plan or higher',
+        action: 'ai' as const,
+      },
       { label: '$(globe) Preview in browser first', action: 'preview' as const },
     ],
     { placeHolder: `Merge ${pick.branchName} → ${current}?` },
@@ -2452,7 +2456,7 @@ async function mergeCommand(): Promise<void> {
   try {
     await vscode.window.withProgress(
       { location: vscode.ProgressLocation.SourceControl, title: `dv merge ${pick.branchName}` },
-      () => provider.repo.merge(pick.branchName),
+      () => provider.repo.merge(pick.branchName, go.action === 'ai' ? 'ai' : undefined),
     );
     await provider.refresh();
     updateStatusBar();
@@ -2512,7 +2516,7 @@ async function promptToResolveMerges(
   }
   if (choice === 'Open in Diversion') {
     try {
-      await provider.repo.openInWeb();
+      await provider.repo.openInApp();
     } catch (err) {
       void vscode.window.showErrorMessage(`Diversion: could not open the app: ${(err as Error).message}`);
     }
@@ -2730,8 +2734,7 @@ async function showClashesCommand(): Promise<void> {
 
 /**
  * Open a review request for the current branch — Diversion's pull-request
- * equivalent. There's no endpoint to read review state back, so this is
- * create-only; the app is where reviews get read and acted on.
+ * equivalent. Create-only; the app is where reviews get read and acted on.
  */
 async function createReviewCommand(): Promise<void> {
   const provider = activeProvider();
@@ -2754,6 +2757,12 @@ async function createReviewCommand(): Promise<void> {
   });
   if (description === undefined) return;
 
+  const reviewers = await vscode.window.showInputBox({
+    title: 'Reviewers (optional)',
+    prompt: 'Comma-separated collaborator emails or user IDs. Add @slothbot for an AI review (Studio and Enterprise).',
+  });
+  if (reviewers === undefined) return;
+
   // Target defaults to the repo's default branch on dv's side; offering the
   // branch list lets the user retarget without guessing the flag.
   let into: string | undefined;
@@ -2775,14 +2784,16 @@ async function createReviewCommand(): Promise<void> {
   try {
     const out = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.SourceControl, title: `dv review ${title.trim()}` },
-      () => provider.repo.createReview(title.trim(), description.trim() || undefined, into),
+      () => provider.repo.createReview(
+        title.trim(), description.trim() || undefined, into, reviewers.trim() || undefined,
+      ),
     );
     if (out) logger?.info(`[review] ${out}`);
     const open = await vscode.window.showInformationMessage(
       `Diversion: review request opened for ${branch}.`,
       'Open in Diversion',
     );
-    if (open === 'Open in Diversion') await provider.repo.openInWeb();
+    if (open === 'Open in Diversion') await provider.repo.openInApp();
   } catch (err) {
     void vscode.window.showErrorMessage(`Diversion: create review failed: ${(err as Error).message}`);
   }
