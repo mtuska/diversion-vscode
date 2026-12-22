@@ -847,18 +847,12 @@
         "userDescription": "Show the current Diversion working-tree status, branch, and commit.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvStatus",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-branch)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string",
-              "description": "Optional. Repository name (e.g. 'MyProject') or an absolute filesystem path inside the repo. Required if multiple Diversion repos are open in the workspace; omit when there is only one."
-            }
+            "repo": { "type": "string", "description": "Optional. Repository name (e.g. 'MyProject') or an absolute filesystem path inside the repo. Required if multiple Diversion repos are open in the workspace; omit when there is only one." }
           }
         }
       },
@@ -869,25 +863,13 @@
         "userDescription": "Show the unified diff of working-tree changes in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDiff",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(diff)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string",
-              "description": "Optional. Repository name or absolute path inside the repo."
-            },
-            "paths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional list of repo-relative file or directory paths to scope the diff to. Omit to diff the entire working tree."
-            }
+            "repo": { "type": "string", "description": "Optional. Repository name or absolute path inside the repo." },
+            "paths": { "type": "array", "items": { "type": "string" }, "description": "Optional list of repo-relative file or directory paths to scope the diff to. Omit to diff the entire working tree." }
           }
         }
       },
@@ -898,30 +880,15 @@
         "userDescription": "Diff between two Diversion refs.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDiffRefs",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(diff)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "base",
-            "compare"
-          ],
+          "required": ["base", "compare"],
           "properties": {
-            "repo": {
-              "type": "string",
-              "description": "Optional. Repository name or absolute path inside the repo."
-            },
-            "base": {
-              "type": "string",
-              "description": "Base ref (commit / branch / tag)."
-            },
-            "compare": {
-              "type": "string",
-              "description": "Ref to compare against base."
-            }
+            "repo": { "type": "string", "description": "Optional. Repository name or absolute path inside the repo." },
+            "base": { "type": "string", "description": "Base ref (commit / branch / tag)." },
+            "compare": { "type": "string", "description": "Ref to compare against base." }
           }
         }
       },
@@ -932,29 +899,15 @@
         "userDescription": "Show recent commits in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvLog",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(history)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "limit": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 1000
-            },
-            "since": {
-              "type": "string",
-              "description": "ISO date or relative ('1 week ago')."
-            },
-            "until": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "limit": { "type": "number", "minimum": 1, "maximum": 1000 },
+            "since": { "type": "string", "description": "ISO date or relative ('1 week ago')." },
+            "until": { "type": "string" }
           }
         }
       },
@@ -965,35 +918,17 @@
         "userDescription": "Show the commit history of a specific file or directory.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvFileHistory",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(history)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "path": {
-              "type": "string",
-              "description": "Repo-relative file or directory path."
-            },
-            "limit": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 1000
-            },
-            "since": {
-              "type": "string"
-            },
-            "until": {
-              "type": "string"
-            },
+            "repo": { "type": "string" },
+            "path": { "type": "string", "description": "Repo-relative file or directory path." },
+            "limit": { "type": "number", "minimum": 1, "maximum": 1000 },
+            "since": { "type": "string" },
+            "until": { "type": "string" },
             "includeSquashed": {
               "type": "boolean",
               "description": "Also report commits that merges squashed away. Slower — it shells out to dv."
@@ -1008,26 +943,14 @@
         "userDescription": "Find recent commits that overlap with my working-tree changes.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvOverlap",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(warning)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "lookback": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 500,
-              "description": "How many recent commits to scan. Default 50."
-            },
-            "since": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "lookback": { "type": "number", "minimum": 1, "maximum": 500, "description": "How many recent commits to scan. Default 50." },
+            "since": { "type": "string" }
           }
         }
       },
@@ -1038,24 +961,14 @@
         "userDescription": "Show details for a Diversion commit.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvShow",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-commit)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "commit"
-          ],
+          "required": ["commit"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string",
-              "description": "Commit ID (e.g. 'dv.commit.42')."
-            }
+            "repo": { "type": "string" },
+            "commit": { "type": "string", "description": "Commit ID (e.g. 'dv.commit.42')." }
           }
         }
       },
@@ -1066,18 +979,11 @@
         "userDescription": "List branches in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvBranches",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-branch)",
         "inputSchema": {
           "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
+          "properties": { "repo": { "type": "string" } }
         }
       },
       {
@@ -1087,19 +993,9 @@
         "userDescription": "List tags in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvListTags",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(tag)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_list_cloud_repos",
@@ -1108,19 +1004,9 @@
         "userDescription": "List repos accessible to my Diversion account.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvListCloudRepos",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(repo)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_shelves",
@@ -1129,19 +1015,9 @@
         "userDescription": "List shelves in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvShelves",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(archive)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_show_shelf",
@@ -1150,22 +1026,13 @@
         "userDescription": "Inspect a Diversion shelf.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvShowShelf",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "shelf"
-          ],
+          "required": ["shelf"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "shelf": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "shelf": { "type": "string" }
           }
         }
       },
@@ -1176,19 +1043,9 @@
         "userDescription": "List active locks in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvLocks",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(lock)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_annotate",
@@ -1197,24 +1054,14 @@
         "userDescription": "Show per-line blame for a file.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvAnnotate",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(eye)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "path": {
-              "type": "string",
-              "description": "Repo-relative path to the file."
-            }
+            "repo": { "type": "string" },
+            "path": { "type": "string", "description": "Repo-relative path to the file." }
           }
         }
       },
@@ -1225,31 +1072,15 @@
         "userDescription": "Commit working-tree changes.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCommit",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(check)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "message"
-          ],
+          "required": ["message"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "message": {
-              "type": "string",
-              "description": "Commit message."
-            },
-            "paths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Optional repo-relative paths to scope the commit to. Omit for all changes."
-            }
+            "repo": { "type": "string" },
+            "message": { "type": "string", "description": "Commit message." },
+            "paths": { "type": "array", "items": { "type": "string" }, "description": "Optional repo-relative paths to scope the commit to. Omit for all changes." }
           }
         }
       },
@@ -1260,28 +1091,15 @@
         "userDescription": "Create a Diversion branch.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCreateBranch",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-branch-create)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "name"
-          ],
+          "required": ["name"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string",
-              "description": "New branch name."
-            },
-            "switchTo": {
-              "type": "boolean",
-              "description": "Switch to the new branch (default true)."
-            }
+            "repo": { "type": "string" },
+            "name": { "type": "string", "description": "New branch name." },
+            "switchTo": { "type": "boolean", "description": "Switch to the new branch (default true)." }
           }
         }
       },
@@ -1292,23 +1110,14 @@
         "userDescription": "Delete a Diversion branch.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDeleteBranch",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(trash)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "branch"
-          ],
+          "required": ["branch"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "branch": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "branch": { "type": "string" }
           }
         }
       },
@@ -1319,26 +1128,14 @@
         "userDescription": "Rename a Diversion branch.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvRenameBranch",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "branch",
-            "newName"
-          ],
+          "required": ["branch", "newName"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "branch": {
-              "type": "string"
-            },
-            "newName": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "branch": { "type": "string" },
+            "newName": { "type": "string" }
           }
         }
       },
@@ -1349,37 +1146,18 @@
         "userDescription": "Check out a ref in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCheckout",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-branch)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "ref"
-          ],
+          "required": ["ref"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "ref": {
-              "type": "string",
-              "description": "Branch name, tag, or commit ID."
-            },
-            "takeChanges": {
-              "type": "boolean"
-            },
-            "shelveChanges": {
-              "type": "boolean"
-            },
-            "discardChanges": {
-              "type": "boolean"
-            },
-            "applyShelf": {
-              "type": "boolean",
-              "description": "Un-shelve the target branch's shelved changes after checkout."
-            }
+            "repo": { "type": "string" },
+            "ref": { "type": "string", "description": "Branch name, tag, or commit ID." },
+            "takeChanges": { "type": "boolean" },
+            "shelveChanges": { "type": "boolean" },
+            "discardChanges": { "type": "boolean" },
+            "applyShelf": { "type": "boolean", "description": "Un-shelve the target branch's shelved changes after checkout." }
           }
         }
       },
@@ -1390,32 +1168,17 @@
         "userDescription": "Merge a ref into the current branch.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvMerge",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-merge)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "ref"
-          ],
+          "required": ["ref"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "ref": {
-              "type": "string",
-              "description": "Branch / tag / commit to merge."
-            },
+            "repo": { "type": "string" },
+            "ref": { "type": "string", "description": "Branch / tag / commit to merge." },
             "conflictResolution": {
               "type": "string",
-              "enum": [
-                "manual",
-                "keep-destination",
-                "accept-incoming",
-                "ai"
-              ],
+              "enum": ["manual", "keep-destination", "accept-incoming", "ai"],
               "description": "How to resolve conflicts. Default manual parks the merge for the Diversion app. ai resolves text conflicts and needs a Professional plan or higher; anything it cannot resolve stays parked."
             },
             "skipPickedChanges": {
@@ -1432,17 +1195,12 @@
         "userDescription": "List unresolved merges in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvOpenMerges",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(git-pull-request)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string"
-            }
+            "repo": { "type": "string" }
           }
         }
       },
@@ -1453,23 +1211,13 @@
         "userDescription": "Cherry-pick a Diversion commit.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCherryPick",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "commit"
-          ],
+          "required": ["commit"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string",
-              "description": "Commit ID to cherry-pick."
-            }
+            "repo": { "type": "string" },
+            "commit": { "type": "string", "description": "Commit ID to cherry-pick." }
           }
         }
       },
@@ -1480,31 +1228,14 @@
         "userDescription": "Revert a Diversion commit.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvRevertCommit",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "commit"
-          ],
+          "required": ["commit"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string"
-            },
-            "conflictResolution": {
-              "type": "string",
-              "enum": [
-                "manual",
-                "keep-current",
-                "accept-incoming",
-                "ai"
-              ]
-            }
+            "repo": { "type": "string" },
+            "commit": { "type": "string" },
+            "conflictResolution": { "type": "string", "enum": ["manual", "keep-current", "accept-incoming", "ai"] }
           }
         }
       },
@@ -1515,22 +1246,13 @@
         "userDescription": "Restore the workspace to a past commit.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvRevertToCommit",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "commit"
-          ],
+          "required": ["commit"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "commit": { "type": "string" }
           }
         }
       },
@@ -1541,28 +1263,14 @@
         "userDescription": "Restore a file from a Diversion ref.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvRestorePath",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "ref",
-            "path"
-          ],
+          "required": ["ref", "path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "ref": {
-              "type": "string",
-              "description": "Ref to source the file from."
-            },
-            "path": {
-              "type": "string",
-              "description": "Repo-relative path to restore."
-            }
+            "repo": { "type": "string" },
+            "ref": { "type": "string", "description": "Ref to source the file from." },
+            "path": { "type": "string", "description": "Repo-relative path to restore." }
           }
         }
       },
@@ -1573,23 +1281,14 @@
         "userDescription": "Discard changes to a path.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDiscardPath",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(discard)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "path": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "path": { "type": "string" }
           }
         }
       },
@@ -1600,20 +1299,13 @@
         "userDescription": "Discard all working-tree changes.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDiscardAll",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(discard)",
         "inputSchema": {
           "type": "object",
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "includeNew": {
-              "type": "boolean"
-            }
+            "repo": { "type": "string" },
+            "includeNew": { "type": "boolean" }
           }
         }
       },
@@ -1624,30 +1316,16 @@
         "userDescription": "Create a tag.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCreateTag",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(tag)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "name"
-          ],
+          "required": ["name"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "commit": {
-              "type": "string",
-              "description": "Commit to tag (defaults to current commit)."
-            },
-            "description": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "name": { "type": "string" },
+            "commit": { "type": "string", "description": "Commit to tag (defaults to current commit)." },
+            "description": { "type": "string" }
           }
         }
       },
@@ -1658,32 +1336,16 @@
         "userDescription": "Rename or re-describe a tag.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvModifyTag",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(tag)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "tag"
-          ],
+          "required": ["tag"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string",
-              "description": "Tag ID, e.g. dv.tag.3."
-            },
-            "name": {
-              "type": "string",
-              "description": "New tag name."
-            },
-            "description": {
-              "type": "string",
-              "description": "New tag description. Pass \"\" to clear."
-            }
+            "repo": { "type": "string" },
+            "tag": { "type": "string", "description": "Tag ID, e.g. dv.tag.3." },
+            "name": { "type": "string", "description": "New tag name." },
+            "description": { "type": "string", "description": "New tag description. Pass \"\" to clear." }
           }
         }
       },
@@ -1694,24 +1356,14 @@
         "userDescription": "Delete a tag.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDeleteTag",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(trash)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "tag"
-          ],
+          "required": ["tag"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string",
-              "description": "Tag ID, e.g. dv.tag.3."
-            }
+            "repo": { "type": "string" },
+            "tag": { "type": "string", "description": "Tag ID, e.g. dv.tag.3." }
           }
         }
       },
@@ -1722,32 +1374,16 @@
         "userDescription": "Create a Diversion shelf.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvCreateShelf",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(archive)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "name"
-          ],
+          "required": ["name"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "paths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "keepWorkingChanges": {
-              "type": "boolean"
-            }
+            "repo": { "type": "string" },
+            "name": { "type": "string" },
+            "paths": { "type": "array", "items": { "type": "string" } },
+            "keepWorkingChanges": { "type": "boolean" }
           }
         }
       },
@@ -1758,25 +1394,14 @@
         "userDescription": "Apply a Diversion shelf.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvApplyShelf",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "shelf"
-          ],
+          "required": ["shelf"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "shelf": {
-              "type": "string"
-            },
-            "keepShelfAfter": {
-              "type": "boolean"
-            }
+            "repo": { "type": "string" },
+            "shelf": { "type": "string" },
+            "keepShelfAfter": { "type": "boolean" }
           }
         }
       },
@@ -1787,23 +1412,14 @@
         "userDescription": "Delete a Diversion shelf.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvDeleteShelf",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(trash)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "shelf"
-          ],
+          "required": ["shelf"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "shelf": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "shelf": { "type": "string" }
           }
         }
       },
@@ -1814,26 +1430,14 @@
         "userDescription": "Rename a Diversion shelf.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvRenameShelf",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "inputSchema": {
           "type": "object",
-          "required": [
-            "shelf",
-            "newName"
-          ],
+          "required": ["shelf", "newName"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "shelf": {
-              "type": "string"
-            },
-            "newName": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "shelf": { "type": "string" },
+            "newName": { "type": "string" }
           }
         }
       },
@@ -1844,23 +1448,14 @@
         "userDescription": "Lock a file in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvLockPath",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(lock)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "path": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "path": { "type": "string" }
           }
         }
       },
@@ -1871,23 +1466,14 @@
         "userDescription": "Unlock a file in a Diversion repo.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvUnlockPath",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(unlock)",
         "inputSchema": {
           "type": "object",
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "properties": {
-            "repo": {
-              "type": "string"
-            },
-            "path": {
-              "type": "string"
-            }
+            "repo": { "type": "string" },
+            "path": { "type": "string" }
           }
         }
       },
@@ -1898,18 +1484,8 @@
         "userDescription": "Pause Diversion background sync.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvPauseSync",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "tags": ["diversion", "scm"],
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_resume_sync",
@@ -1918,18 +1494,8 @@
         "userDescription": "Resume Diversion background sync.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvResumeSync",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "tags": ["diversion", "scm"],
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_update_workspace",
@@ -1938,19 +1504,9 @@
         "userDescription": "Update Diversion workspace.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvUpdateWorkspace",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
+        "tags": ["diversion", "scm"],
         "icon": "$(sync)",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       },
       {
         "name": "diversion_verify",
@@ -1959,18 +1515,8 @@
         "userDescription": "Verify Diversion repository integrity.",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "dvVerify",
-        "tags": [
-          "diversion",
-          "scm"
-        ],
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "repo": {
-              "type": "string"
-            }
-          }
-        }
+        "tags": ["diversion", "scm"],
+        "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
       }
     ]
   },
